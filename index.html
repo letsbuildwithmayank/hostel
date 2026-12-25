@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mishra Ji Boys Hostel</title>
+<meta name="description" content="Mishra Ji Boys Hostel, Sadat, Ghazipur.">
+<meta name="theme-color" content="#0B1F4B">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-person" viewBox="0 0 48 48"><circle cx="24" cy="18" r="7"/><path d="M10 40c0-8 6-12.5 14-12.5S38 32 38 40"/></symbol>
+  <symbol id="i-front" viewBox="0 0 48 48"><path d="M5 12h38v24H5z"/><circle cx="15" cy="21.5" r="3.5"/><path d="M9.5 31c.5-3.5 2.5-5 5.5-5s5 1.5 5.5 5M27 20h11M27 25h11M27 30h6"/></symbol>
+  <symbol id="i-back-side" viewBox="0 0 48 48"><path d="M5 12h38v24H5zM10 20h14M10 25h14M10 30h9M30 20h8v10h-8z"/></symbol>
+</svg>
+
+<!-- ================= 1. First page ================= -->
+<main class="home" id="home">
+  <section class="brand">
+    <svg class="brand-art" viewBox="0 0 400 400" aria-hidden="true">
+      <path class="art-m" d="M88 258V98H128L200 200L272 98H312V258H270V172L200 268L130 172V258Z"/>
+      <path class="art-j" d="M226 98V288A46 46 0 0 1 134 288V280"/>
+    </svg>
+    <img class="brand-logo" src="assets/logo.svg" alt="" width="64" height="64">
+    <div class="brand-text">
+      <h1 data-text="name">Mishra Ji Boys Hostel</h1>
+      <p data-text="address">Mardapur, Sadat, Ghazipur 275204</p>
+      <p id="phones"></p>
+    </div>
+  </section>
+
+  <section class="gate">
+    <form id="login" novalidate>
+      <h2>Add member</h2>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="box">
+          <input id="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="login-error">
+          <button type="button" class="in-box" id="show-password" aria-pressed="false">Show</button>
+        </div>
+        <p class="error" id="login-error" role="alert"></p>
+      </div>
+      <button class="btn" id="login-button">Continue</button>
+    </form>
+    <a class="btn quiet" id="visit" href="#home" aria-live="polite">Visit hostel</a>
+  </section>
+</main>
+
+<!-- ================= After the password ================= -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <a href="#menu"><img src="assets/logo.svg" alt="" width="32" height="32"><span data-text="name">Mishra Ji Boys Hostel</span></a>
+    <button type="button" id="logout">Log out</button>
+  </header>
+  <div class="mailbar" id="mailbar" role="status" hidden></div>
+
+  <!-- ================= 2. Renter or visitor ================= -->
+  <main class="menu" id="menu" hidden>
+    <div class="head">
+      <h1 tabindex="-1">New registration</h1>
+      <p id="today"></p>
+    </div>
+    <nav class="kinds" aria-label="Kind of registration">
+      <a href="#renter">
+        <strong>Permanent renter</strong><svg class="icon"><use href="#i-next"/></svg>
+        <span>Lives here and pays rent every month</span>
+        <small>Keep ready</small>
+        <ul><li>Member's photo</li><li>Father's photo, if available</li><li>ID card, front and back</li></ul>
+      </a>
+      <a href="#visitor">
+        <strong>Visitor</strong><svg class="icon"><use href="#i-next"/></svg>
+        <span>Stays a few days, for an exam or a visit</span>
+        <small>Keep ready</small>
+        <ul><li>Visitor's photo</li><li>ID card, front and back</li></ul>
+      </a>
+    </nav>
+  </main>
+
+  <!-- ================= 3. Form, check, finished ================= -->
+  <main class="desk" id="desk" hidden>
+    <div class="work">
+      <div class="head">
+        <div class="over">
+          <a class="back" id="back" href="#menu"><svg class="icon"><use href="#i-back"/></svg><span></span></a>
+          <button type="button" class="link" id="clear">Clear form</button>
+        </div>
+        <h1 tabindex="-1" id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+
+      <form class="entry" data-kind="renter" novalidate autocomplete="off" hidden>
+        <section class="part">
+          <h2>Personal details</h2>
+          <div class="fields">
+            <div class="field"><label for="r-name">Full name *</label><div class="box"><input id="r-name" name="name" maxlength="60" autocapitalize="words" required></div></div>
+            <div class="field short"><label for="r-dob">Date of birth</label><div class="box"><input id="r-dob" name="dob" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" data-date><output data-for="dob"></output></div></div>
+            <div class="field"><label for="r-whatsapp">WhatsApp number *</label><div class="box"><span class="pre">+91</span><input id="r-whatsapp" name="whatsapp" type="tel" inputmode="numeric" data-mobile required><output class="count"></output></div></div>
+            <div class="field"><label for="r-address">Address</label><div class="box"><textarea id="r-address" name="address" rows="3" maxlength="200" placeholder="Village or city, district"></textarea></div></div>
+          </div>
+        </section>
+        <section class="part">
+          <h2>Family details</h2>
+          <div class="fields">
+            <div class="field"><label for="r-father">Father's name</label><div class="box"><input id="r-father" name="father_name" maxlength="60" autocapitalize="words"></div></div>
+            <div class="field"><label for="r-father-mobile">Father's mobile</label><div class="box"><input id="r-father-mobile" name="father_mobile" type="tel" maxlength="40"></div></div>
+            <div class="field"><label for="r-mother">Mother's name</label><div class="box"><input id="r-mother" name="mother_name" maxlength="60" autocapitalize="words"></div></div>
+            <div class="field"><label for="r-mother-mobile">Mother's mobile</label><div class="box"><input id="r-mother-mobile" name="mother_mobile" type="tel" maxlength="40"></div></div>
+          </div>
+        </section>
+        <section class="part">
+          <h2>Security deposit</h2>
+          <div class="fields">
+            <div class="field short"><label for="r-deposit">Amount taken</label><div class="box"><span class="pre">₹</span><input id="r-deposit" name="deposit" inputmode="numeric" maxlength="10" data-money></div></div>
+          </div>
+        </section>
+        <section class="part" data-photos>
+          <h2>Photos and ID</h2>
+          <div class="photos">
+            <button type="button" class="btn quiet" data-all-photos>Take all photos</button>
+            <div class="photo" data-field="photo" data-shape="face" data-icon="person" data-label="Member photo"></div>
+            <div class="photo" data-field="father_pic" data-shape="face" data-icon="person" data-label="Father's photo" data-optional></div>
+            <div class="photo" data-field="id_front" data-shape="card" data-icon="front" data-label="ID front"></div>
+            <div class="photo" data-field="id_back" data-shape="card" data-icon="back-side" data-label="ID back"></div>
+          </div>
+        </section>
+      </form>
+
+      <form class="entry" data-kind="visitor" novalidate autocomplete="off" hidden>
+        <section class="part">
+          <h2>Personal details</h2>
+          <div class="fields">
+            <div class="field"><label for="v-name">Full name *</label><div class="box"><input id="v-name" name="name" maxlength="60" autocapitalize="words" required></div></div>
+            <div class="field"><label for="v-whatsapp">WhatsApp or mobile</label><div class="box"><span class="pre">+91</span><input id="v-whatsapp" name="whatsapp" type="tel" inputmode="numeric" data-mobile><output class="count"></output></div></div>
+            <div class="field"><label for="v-purpose">Purpose of stay</label><div class="box"><input id="v-purpose" name="purpose" maxlength="100"></div></div>
+          </div>
+        </section>
+        <section class="part">
+          <h2>Stay</h2>
+          <div class="fields">
+            <div class="field half"><label for="v-start">Start date</label><div class="box"><input id="v-start" name="start_date" type="date" data-default="today"></div></div>
+            <div class="field half"><label for="v-leave">Leaving date</label><div class="box"><input id="v-leave" name="leaving_date" type="date" data-default="today"></div></div>
+            <output class="sum" data-for="nights"></output>
+            <div class="field short"><label for="v-room">Room number</label><div class="box"><input id="v-room" name="room_no" inputmode="numeric" maxlength="6"></div></div>
+          </div>
+        </section>
+        <section class="part">
+          <h2>Rent</h2>
+          <div class="fields">
+            <div class="field half"><label for="v-rent">Total rent</label><div class="box"><span class="pre">₹</span><input id="v-rent" name="total_rent" inputmode="numeric" maxlength="10" data-money></div></div>
+            <div class="field half"><label for="v-advance">Advance</label><div class="box"><span class="pre">₹</span><input id="v-advance" name="advance" inputmode="numeric" maxlength="10" data-money></div></div>
+            <output class="sum" data-for="balance"></output>
+          </div>
+        </section>
+        <section class="part" data-photos>
+          <h2>Photos and ID</h2>
+          <div class="photos">
+            <button type="button" class="btn quiet" data-all-photos>Take all photos</button>
+            <div class="photo" data-field="photo" data-shape="face" data-icon="person" data-label="Visitor photo"></div>
+            <div class="photo" data-field="id_front" data-shape="card" data-icon="front" data-label="ID front"></div>
+            <div class="photo" data-field="id_back" data-shape="card" data-icon="back-side" data-label="ID back"></div>
+          </div>
+        </section>
+      </form>
+
+      <!-- before the download: what is still missing -->
+      <section class="review" id="check" hidden>
+        <ul class="rows" id="missing"></ul>
+        <p>The hostel rules are added as the next page.</p>
+      </section>
+
+      <!-- after the PDF is made -->
+      <section class="finished" id="finished" hidden>
+        <div class="rows">
+          <div><h2>PDF</h2><p id="done-file"></p><a class="link" id="done-again">Download again</a></div>
+          <div id="done-mail" role="status"></div>
+        </div>
+      </section>
+      <p class="error" id="form-error" role="alert"></p>
+    </div>
+
+    <!-- the page of the PDF, drawn while the form is filled -->
+    <aside class="side" aria-label="The page so far"><canvas id="page" role="img" aria-label="The first page of the PDF"></canvas></aside>
+
+    <footer class="bar">
+      <button type="button" class="btn quiet" id="edit">Edit</button>
+      <button type="button" class="btn" id="next"></button>
+    </footer>
+  </main>
+</div>
+
+<!-- ================= Camera ================= -->
+<dialog class="camera" id="camera" aria-labelledby="cam-title" data-state="starting">
+  <div class="cam-stage">
+    <video playsinline muted autoplay></video>
+    <div class="cam-frame"><img alt="Photo you just took"></div>
+    <p class="cam-hint" id="cam-hint"></p>
+    <p class="cam-wait">Opening camera</p>
+  </div>
+  <header class="cam-top"><div><h2 id="cam-title"></h2><p id="cam-count"></p></div><button type="button" data-cam="skip">Skip</button><button type="button" data-cam="close" aria-label="Close camera"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div class="cam-error">
+    <p id="cam-error" role="alert"></p>
+    <button type="button" class="btn" data-cam="phone">Open phone camera</button>
+    <button type="button" class="btn" data-cam="gallery">Upload photo</button>
+    <button type="button" class="btn" data-cam="retry">Try again</button>
+  </div>
+  <div class="cam-bar cam-live">
+    <button type="button" data-cam="phone">Phone camera</button>
+    <button type="button" class="shutter" data-cam="shoot" aria-label="Take photo"></button>
+    <button type="button" data-cam="flip">Flip</button>
+  </div>
+  <div class="cam-bar cam-shot"><button type="button" class="btn quiet" data-cam="retake">Retake</button><button type="button" class="btn" data-cam="use">Use photo</button></div>
+</dialog>
+
+<!-- ================= "Clear this form?" ================= -->
+<dialog class="ask" id="ask" aria-labelledby="ask-title">
+  <h2 id="ask-title">Clear this form?</h2>
+  <p>Everything written here and all photos will be removed.</p>
+  <div><button type="button" class="btn quiet" data-ask="no">Keep</button><button type="button" class="btn red" data-ask="yes">Clear</button></div>
+</dialog>
+
+<noscript>Please turn on JavaScript in your browser to use this page.</noscript>
+<script src="config.js"></script>
+<script src="paper.js"></script>
+<script src="photo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

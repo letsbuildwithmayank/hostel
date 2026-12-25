@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Mishra Ji logo">
+<circle cx="200" cy="200" r="200" fill="#0B1F4B"/>
+<circle cx="200" cy="200" r="178" fill="none" stroke="#FFC400" stroke-width="10"/>
+<path d="M226 98V288A46 46 0 0 1 134 288V280" fill="none" stroke="#FFC400" stroke-width="40"/>
+<path d="M88 258V98H128L200 200L272 98H312V258H270V172L200 268L130 172V258Z" fill="none" stroke="#0B1F4B" stroke-width="22"/>
+<path d="M88 258V98H128L200 200L272 98H312V258H270V172L200 268L130 172V258Z" fill="#FFFFFF"/>
+</svg>
