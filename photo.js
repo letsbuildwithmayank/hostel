@@ -82,7 +82,7 @@ const Photo = (() => {
     const [gallery, phoneCamera] = box.querySelectorAll('input');
     const img = find('img'), optional = 'optional' in box.dataset;
     let value = '';
-    find('.name').textContent = label;
+    find('.name').textContent = optional ? label : label + ' *';
     box.querySelectorAll('[data-act]').forEach((b) => b.setAttribute('aria-label', `${label}: ${b.textContent}`));
 
     const slot = {
@@ -94,8 +94,12 @@ const Photo = (() => {
         if (value) img.src = value; else img.removeAttribute('src');
         find('.photo-edit').hidden = !value;
         find('.note').textContent = value ? 'Added' : optional ? 'Optional' : '';
-        find('.error').textContent = '';
+        slot.showError('');
         if (tellForm) onChange();
+      },
+      showError(text) {
+        find('.error').textContent = text;
+        box.classList.toggle('bad', !!text);
       },
       upload: () => gallery.click(),
       openPhoneCamera: () => phoneCamera.click()
@@ -113,7 +117,7 @@ const Photo = (() => {
         await img.decode();
         if (shape === SHAPES.card && img.naturalHeight > img.naturalWidth) find('.note').textContent = 'Added. If it is sideways, press Rotate.';
       } catch (e) {
-        find('.error').textContent = 'This photo could not be opened. Take a photo, or choose another one.';
+        slot.showError('This photo could not be opened. Take a photo, or choose another one.');
       } finally {
         working.delete(job);
         find('.busy').hidden = true;

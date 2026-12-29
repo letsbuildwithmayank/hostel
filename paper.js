@@ -8,6 +8,9 @@ const Paper = (() => {
   const NAVY = '#0B1F4B', INK = '#171C28', GREY = '#596171', LINE = '#C9CED8', SOFT = '#EBEDF1';
   const EXTRA = '€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';   // letters 128 to 159 of a PDF font
 
+  // the gender decides the hostel; before it is chosen, only the common name is shown
+  const hostelOf = (data) => ({ Female: HOSTEL.girls, Male: HOSTEL.boys })[data.gender] || HOSTEL;
+
   /* ---------- small helpers ---------- */
   const date = (iso) => (/^\d{4}-/.test(iso || '') ? iso.split('-').reverse().join('/') : iso || '');
   const money = (n) => (n ? 'Rs. ' + Number(n).toLocaleString('en-IN') : '');
@@ -100,7 +103,7 @@ const Paper = (() => {
 
     /* the head of the page */
     s.logo(M, 40, 50);
-    say(HOSTEL.name, M + 63, 41, { size: 19, bold: true, color: NAVY });
+    say(hostelOf(data).name, M + 63, 41, { size: 19, bold: true, color: NAVY });
     say(HOSTEL.address, M + 63, 65, { size: 9.5, color: GREY });
     say(HOSTEL.phones.map(mobile).join(', '), M + 63, 78, { size: 9.5, color: GREY });
     const edge = { width: 180, align: 'right' }, corner = W - M - 180;
@@ -125,6 +128,7 @@ const Paper = (() => {
 
     /* details, one line for each */
     const rows = visitor ? [
+      ['Gender', data.gender],
       ['Mobile', mobile(data.whatsapp)],
       ['Purpose of stay', data.purpose],
       ['Room number', data.room_no],
@@ -133,6 +137,7 @@ const Paper = (() => {
       ['Total rent', money(data.total_rent)],
       ['Advance given', money(data.advance)]
     ] : [
+      ['Gender', data.gender],
       ['Date of birth', data.dob],
       ['WhatsApp', mobile(data.whatsapp)],
       ['Address', data.address],
@@ -230,25 +235,25 @@ const Paper = (() => {
   }
 
   /* ================= drawing in the PDF ================= */
-  let rules;                                     // rules.pdf, kept after the first load
-  function getRules() {
-    if (!rules) {
-      rules = (async () => {
+  const rules = {};                              // the rules files, kept after the first load
+  function getRules(file) {
+    if (!rules[file]) {
+      rules[file] = (async () => {
         if (location.protocol === 'file:') {     // opened by double-click, see lib/rules-offline.js
           await loadScript('lib/rules-offline.js');
-          return window.RULES_PDF_BASE64;
+          return window.RULES_OFFLINE[file];
         }
-        const res = await fetch('rules.pdf', { cache: 'no-cache' });
-        if (!res.ok) throw new Error('rules.pdf ' + res.status);
+        const res = await fetch(file, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(file + ' ' + res.status);
         return res.arrayBuffer();
       })();
-      rules.catch(() => { rules = null; });      // try again next time
+      rules[file].catch(() => { delete rules[file]; });   // try again next time
     }
-    return rules;
+    return rules[file];
   }
   const getLibraries = () => Promise.all([loadScript('lib/pdf-lib.min.js'), loadScript('lib/pdf-fonts.js')]);
-  // called when a form opens, so the PDF is quick to make later
-  const warmUp = () => { getLibraries().catch(() => {}); getRules().catch(() => {}); };
+  // called when a form opens and when the gender is chosen, so the PDF is quick to make later
+  const warmUp = (hostel) => { getLibraries().catch(() => {}); if (hostel.rules) getRules(hostel.rules).catch(() => {}); };
 
   function pdfPage(doc, page) {
     const L = PDFLib;
@@ -301,11 +306,12 @@ const Paper = (() => {
   }
 
   async function makePdf(kind, data) {
-    const [rulesFile] = await Promise.all([getRules(), getLibraries()]);
+    const hostel = hostelOf(data);
+    const [rulesFile] = await Promise.all([getRules(hostel.rules), getLibraries()]);
     if (document.fonts) await Promise.all(['400', '600'].map((w) => document.fonts.load(`${w} 12px Plex`)));
     const doc = await PDFLib.PDFDocument.create();
-    doc.setTitle(`${data.name}, ${HOSTEL.name}`);
-    doc.setAuthor(HOSTEL.name);
+    doc.setTitle(`${data.name}, ${hostel.name}`);
+    doc.setAuthor(hostel.name);
     const surface = pdfPage(doc, doc.addPage([W, H]));
     await layout(surface, kind, data);
     await surface.finish();
@@ -314,13 +320,13 @@ const Paper = (() => {
     return doc.save();
   }
 
-  // Same file names as the old hostel app
+  // Same file names as the old hostel app. A guest's file begins with BH (boys hostel) or GH (girls hostel).
   function fileName(kind, data) {
     const safe = (s) => (s || '').trim().replace(/[\\/:*?"<>|]+/g, ' ').trim().replace(/\s+/g, '_');
     if (kind === 'renter') return `${safe(data.name)}_${safe(data.father_name) || 'father'}.pdf`;
     const now = new Date();
-    return `BHGuest_${safe(data.name)}_${now.toLocaleString('en-US', { month: 'long' })}_${now.getFullYear()}.pdf`;
+    return `${data.gender === 'Female' ? 'GH' : 'BH'}Guest_${safe(data.name)}_${now.toLocaleString('en-US', { month: 'long' })}_${now.getFullYear()}.pdf`;
   }
 
-  return { show, makePdf, fileName, title, warmUp };
+  return { hostelOf, show, makePdf, fileName, title, warmUp };
 })();

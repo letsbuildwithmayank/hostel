@@ -28,22 +28,24 @@ const memory = {
 
 /* ================= names and links from config.js ================= */
 
-if (!window.HOSTEL) {
-  $('#login-error').textContent = 'config.js has a mistake. Make it again.';
+if (!window.HOSTEL || !HOSTEL.girls || !HOSTEL.boys) {
+  $('#hostels').hidden = true;
+  $('#gate').hidden = false;
+  $('#login-error').textContent = 'config.js is old or has a mistake. Upload the right one.';
   throw new Error('config.js');
 }
 $$('[data-text]').forEach((e) => { e.textContent = HOSTEL[e.dataset.text]; });
 document.title = HOSTEL.name;
 $('#phones').append(...HOSTEL.phones.map((n) => el('a', { href: 'tel:+91' + n, textContent: n.slice(0, 5) + ' ' + n.slice(5) })));
 
-const visit = $('#visit');
-if (HOSTEL.visitLink) visit.href = HOSTEL.visitLink;
-visit.addEventListener('click', (event) => {
-  if (HOSTEL.visitLink) return;
-  event.preventDefault();
-  visit.textContent = 'Coming soon';
-  clearTimeout(visit.timer);
-  visit.timer = setTimeout(() => { visit.textContent = 'Visit hostel'; }, 2500);
+// Girls Hostel and Boys Hostel open their own websites. A hostel without a website yet says "Coming soon".
+$$('[data-hostel]').forEach((link) => {
+  const { site } = HOSTEL[link.dataset.hostel];
+  if (site) { link.href = site; return; }
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    $('span', link).textContent = 'Coming soon';
+  });
 });
 
 /* ================= password ================= */
@@ -113,38 +115,44 @@ function lock() { session = null; memory.remove('session'); }
 $('#logout').addEventListener('click', () => {
   Object.values(forms).forEach((form) => form.clear());
   lock();
-  location.hash = 'home';
+  location.hash = 'add';
 });
 
 /* ================= which page is open =================
-   #home, #menu, #renter, #renter-check, #visitor, #visitor-check and #done */
+   #home is the first page and #add is the page with the password. After the password come
+   #menu, #renter, #renter-check, #visitor, #visitor-check and #done */
 
 const NAMES = { renter: 'Permanent renter', visitor: 'Visitor' };
 const longDate = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 let finished = null;                             // the last PDF that was made
 let open = { page: 'home', view: '' };           // view: form, check or done
-let goTo = null;                                 // a photo that the form must show when it opens
+let sayMissing = false;                          // the form must show what is missing when it opens
 const trail = [];                                // the way we came, so that Back really goes back
 
 function showPage() {
   Photo.close();
   if ($('#ask').open) $('#ask').close();
-  let [, page, check] = location.hash.match(/^#(menu|renter|visitor|done)(-check)?$/) || [null, 'home'];
-  if (page === 'home') lock();
-  else if (!session) { history.replaceState(null, '', '#home'); page = 'home'; }
+  let [, page, check] = location.hash.match(/^#(add|menu|renter|visitor|done)(-check)?$/) || [null, 'home'];
+  if (page === 'home' || page === 'add') lock();
+  else if (!session) { history.replaceState(null, '', '#add'); page = 'add'; }
   if (page === 'done' && !finished) { history.replaceState(null, '', '#menu'); page = 'menu'; }
   open = { page, view: page === 'done' ? 'done' : forms[page] ? (check ? 'check' : 'form') : '' };
   if (trail[trail.length - 2] === location.hash) trail.pop(); else if (trail[trail.length - 1] !== location.hash) trail.push(location.hash);
 
   if (page === 'menu') Object.values(forms).forEach((form) => { if (form.finished) form.clear(); });
-  $('#home').hidden = page !== 'home';
-  $('#app').hidden = page === 'home';
+  const front = page === 'home' || page === 'add';
+  $('#front').hidden = !front;
+  $('#front').dataset.page = page;
+  $('#add').hidden = $('#hostels').hidden = page !== 'home';
+  $('#gate').hidden = page !== 'add';
+  $('#app').hidden = front;
   $('#menu').hidden = page !== 'menu';
   $('#desk').hidden = !open.view;
   $('#app').toggleAttribute('data-split', !!open.view);
   window.scrollTo(0, 0);
 
+  if (page === 'add' && ['', '#home'].includes(trail[trail.length - 2])) passwordBox.focus({ preventScroll: true });
   if (page === 'menu') {
     $('#today').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long' }) + ', ' + longDate(new Date());
     $('#menu h1').focus({ preventScroll: true });
@@ -157,11 +165,13 @@ window.addEventListener('hashchange', showPage);
 function showDesk() {
   const { page, view } = open, kind = view === 'done' ? finished.kind : page, form = forms[kind];
   if (view !== 'done' && form.empty) form.clear();   // sets today's date again if the page stayed open since yesterday
-  Paper.warmUp();
+  const hostel = Paper.hostelOf(view === 'done' ? finished.data : form.read());
+  Paper.warmUp(hostel);
 
   $('#desk').dataset.view = view;
   $('#title').textContent = { form: NAMES[kind], check: 'Check the details', done: view === 'done' && finished.name }[view];
-  $('#subtitle').textContent = { form: '', check: NAMES[kind], done: view === 'done' && `${NAMES[kind]}, ${longDate(finished.date)}` }[view];
+  $('#subtitle').textContent = view === 'form' ? '' : `${NAMES[kind]}, ${hostel.name}`;
+  $('#check-rules').textContent = `The rules of ${hostel.name} are added as the next page.`;
   const back = $('#back');
   back.hidden = view === 'done';
   back.href = view === 'check' ? '#' + kind : '#menu';
@@ -175,10 +185,10 @@ function showDesk() {
   $('#edit').hidden = view === 'form';
   $('#next').textContent = { form: 'Next', check: 'Download PDF', done: 'New registration' }[view];
 
-  if (view === 'check') showMissing(form);
   drawPage();
-  if (goTo) { goTo.scrollIntoView({ block: 'center' }); $('button', goTo).focus({ preventScroll: true }); goTo = null; }
-  else $('#title').focus({ preventScroll: true });
+  $('#title').focus({ preventScroll: true });
+  if (sayMissing && view === 'form') form.showErrors();
+  sayMissing = false;
 }
 
 // Draws the page of the PDF beside the form. Many changes in one moment are drawn once.
@@ -199,11 +209,18 @@ $('#back').addEventListener('click', (event) => {
   if (trail[trail.length - 2] === event.currentTarget.hash) { event.preventDefault(); history.back(); }
 });
 
-$('#next').addEventListener('click', () => {
-  const { page, view } = open, form = forms[page];
+$('#next').addEventListener('click', async (event) => {
+  const { page, view } = open, form = forms[page], button = event.currentTarget;
   if (view === 'done') location.hash = 'menu';
   if (view === 'check') makePdf(form);
-  if (view === 'form' && !form.showErrors()) location.hash = page + '-check';
+  if (view !== 'form') return;
+  button.disabled = true;
+  button.textContent = 'Opening photo';           // seen only while a big photo is still opening
+  await Photo.ready();
+  button.disabled = false;
+  if (open.page !== page || open.view !== view) return;
+  button.textContent = 'Next';
+  if (!form.showErrors()) location.hash = page + '-check';
 });
 $('#edit').addEventListener('click', () => {
   if (open.view === 'done') location.hash = finished.kind; else $('#back').click();
@@ -217,12 +234,6 @@ $('#ask').addEventListener('click', (event) => {
   $('#ask').close();
   if (answer === 'yes') { forms[open.page].clear(); drawPage(); window.scrollTo(0, 0); }
 });
-
-// photos that are not added yet
-function showMissing(form) {
-  $('#missing').replaceChildren(...form.photos.filter((p) => !p.value && !p.optional).map((p) => el('li', {}, `${p.label} is not added`,
-    el('a', { className: 'link', href: '#' + form.kind, textContent: 'Add', onclick: () => { goTo = p.box; } }))));
-}
 
 /* ================= writing in the boxes ================= */
 
@@ -265,11 +276,15 @@ function readDate(text) {                        // 14/08/2004 -> a real date, o
 
 function setupForm(box) {
   const kind = box.dataset.kind;
-  const inputs = $$('input[name], textarea[name]', box);
+  const inputs = $$('input[name]:not([type="radio"]), textarea[name]', box);
+  const genders = $$('input[name="gender"]', box), genderBox = $('.choice', box);
   const form = { kind, el: box, finished: false, empty: true, job: null };
   const photos = form.photos = $$('.photo', box).map((b) => Photo.setup(b, () => save(true)));
 
-  const texts = () => Object.fromEntries(inputs.map((i) => [i.name, i.value.trim()]));
+  const texts = () => ({
+    gender: genders.filter((g) => g.checked).map((g) => g.value).join(''),
+    ...Object.fromEntries(inputs.map((i) => [i.name, i.value.trim()]))
+  });
   const pictures = () => Object.fromEntries(photos.map((p) => [p.field, p.value]));
   form.read = () => {
     const data = { ...texts(), ...pictures() };
@@ -314,6 +329,7 @@ function setupForm(box) {
   }
 
   form.fill = (values) => {
+    genders.forEach((g) => { g.checked = g.value === values.gender; });
     inputs.forEach((i) => { i.value = values[i.name] || ''; });
     photos.forEach((p) => p.set(values[p.field], false));
     hints();
@@ -325,17 +341,26 @@ function setupForm(box) {
     form.finished = false;
     form.empty = true;
     form.job = null;
-    inputs.forEach((i) => showError(i, ''));
+    [genderBox, ...inputs].forEach((i) => showError(i, ''));
     forget();
     hints();
   };
 
   function check() {
     const d = form.read(), errors = {};
+    if (!d.gender) errors.gender = 'Choose the gender.';
     if (!d.name) errors.name = 'Write the full name.';
     if ((kind === 'renter' || d.whatsapp) && d.whatsapp.length !== 10) errors.whatsapp = 'Write a 10-digit number.';
     if (d.dob && !readDate(d.dob)) errors.dob = 'Write the date like 14/08/2004.';
     if (d.start_date && d.leaving_date && d.leaving_date < d.start_date) errors.leaving_date = 'This is before the start date.';
+    if (kind === 'renter') {
+      if (!d.dob) errors.dob = 'Write the date of birth.';
+      if (!d.address) errors.address = 'Write the address.';
+      if (!d.father_name) errors.father_name = "Write the father's name.";
+      if (digitsOf(d.father_mobile).length < 10) errors.father_mobile = 'Write a 10-digit number.';
+      if (!d.mother_name) errors.mother_name = "Write the mother's name.";
+    }
+    photos.forEach((p) => { if (!p.optional && !p.value) errors[p.field] = 'Add this photo.'; });
     return errors;
   }
   function showError(input, text) {
@@ -351,26 +376,32 @@ function setupForm(box) {
     field.classList.toggle('bad', !!text);
     input.setAttribute('aria-invalid', !!text);
   }
-  // shows what is wrong and goes to the first mistake; returns true if there is one
+  // shows what is missing or wrong and goes to the first one; returns true if there is one
   form.showErrors = () => {
     const errors = check();
-    inputs.forEach((i) => showError(i, errors[i.name] || ''));
-    const first = inputs.find((i) => errors[i.name]);
-    if (first) { first.focus({ preventScroll: true }); first.closest('.field').scrollIntoView({ block: 'center' }); }
+    [genderBox, ...inputs].forEach((i) => showError(i, errors[i.name] || ''));
+    photos.forEach((p) => p.showError(errors[p.field] || ''));
+    const first = $('.bad', box);
+    if (first) {
+      $('input:not([type="file"]), textarea, button', first).focus({ preventScroll: true });
+      first.scrollIntoView({ block: 'center' });
+    }
     return !!first;
   };
 
   box.addEventListener('input', (event) => {
     const input = event.target;
     if (!input.name) return;
-    if (!event.isComposing || lookOf(input)) restyle(input);
-    if (input.closest('.field').classList.contains('bad') && !check()[input.name]) showError(input, '');
+    if (input.type === 'radio') Paper.warmUp(Paper.hostelOf(form.read()));
+    else if (!event.isComposing || lookOf(input)) restyle(input);
+    if (input.closest('.field').classList.contains('bad') && !check()[input.name]) showError(input.type === 'radio' ? genderBox : input, '');
     hints();
     save();
   });
 
-  // Enter goes to the next box, and after the last box to the check. It never makes the PDF.
+  // Enter goes to the next box, and after the last box to the photos. It never makes the PDF.
   box.addEventListener('submit', (event) => event.preventDefault());
+  genderBox.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); inputs[0].focus(); } });
   inputs.forEach((input, i) => {
     if (input.tagName !== 'INPUT') return;
     input.enterKeyHint = 'next';
@@ -397,15 +428,15 @@ async function makePdf(form) {
   const button = $('#next'), error = $('#form-error'), kind = form.kind;
   if (button.disabled) return;
   error.textContent = '';
-  if (form.showErrors()) {                       // something needed is missing: show it on the form
-    location.hash = kind;
-    setTimeout(form.showErrors, 60);
-    return;
-  }
   button.disabled = true;
   button.textContent = 'Making PDF';
   try {
     await Photo.ready();                         // a photo may still be opening
+    if (form.showErrors()) {                     // something needed is missing: go back and show it on the form
+      sayMissing = true;
+      $('#back').click();
+      return;
+    }
     const data = form.read();
     ['name', 'father_name', 'mother_name'].forEach((n) => { if (data[n]) data[n] = Paper.title(data[n]); });
     const blob = new Blob([await Paper.makePdf(kind, data)], { type: 'application/pdf' });
@@ -474,7 +505,7 @@ async function sendMail(job) {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // Google's script accepts only this kind from a web page
       body: JSON.stringify({
-        kind: job.kind, name: d.name, whatsapp: d.whatsapp, room: d.room_no || '',
+        kind: job.kind, name: `${d.name} (${d.gender === 'Female' ? 'Girls' : 'Boys'} Hostel)`, whatsapp: d.whatsapp, room: d.room_no || '',
         from: d.start_date || '', to: d.leaving_date || '', fileName: job.fileName, pdf: base64
       })
     });
@@ -486,7 +517,7 @@ async function sendMail(job) {
     console.error('Email:', e);
     job.mail = 'failed';
     job.reason = e instanceof TypeError || e instanceof SyntaxError
-      ? 'Not sent. Check the internet and send it again. If it never goes, check the email steps in README.md.'
+      ? 'Not sent. Check the internet and send it again. If it never goes, check the email steps in owner-tools.'
       : 'Not sent. ' + e.message;
   }
   showMail();

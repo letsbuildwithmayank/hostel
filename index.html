@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mishra Ji Boys Hostel</title>
-<meta name="description" content="Mishra Ji Boys Hostel, Sadat, Ghazipur.">
+<title>Mishra Ji Hostels</title>
+<meta name="description" content="Mishra Ji Girls Hostel and Mishra Ji Boys Hostel, Sadat, Ghazipur.">
 <meta name="theme-color" content="#0B1F4B">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -16,27 +16,37 @@
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-girls" viewBox="0 0 48 48"><circle cx="24" cy="16" r="11.5"/><path d="M24 27.5V45M15.5 36.5h17"/></symbol>
+  <symbol id="i-boys" viewBox="0 0 48 48"><circle cx="19.5" cy="28.5" r="11.5"/><path d="M27.6 20.4L42 6M30.5 6H42v11.5"/></symbol>
   <symbol id="i-person" viewBox="0 0 48 48"><circle cx="24" cy="18" r="7"/><path d="M10 40c0-8 6-12.5 14-12.5S38 32 38 40"/></symbol>
   <symbol id="i-front" viewBox="0 0 48 48"><path d="M5 12h38v24H5z"/><circle cx="15" cy="21.5" r="3.5"/><path d="M9.5 31c.5-3.5 2.5-5 5.5-5s5 1.5 5.5 5M27 20h11M27 25h11M27 30h6"/></symbol>
   <symbol id="i-back-side" viewBox="0 0 48 48"><path d="M5 12h38v24H5zM10 20h14M10 25h14M10 30h9M30 20h8v10h-8z"/></symbol>
 </svg>
 
-<!-- ================= 1. First page ================= -->
-<main class="home" id="home">
+<!-- ================= 1. First page, and the page with the password ================= -->
+<main class="front" id="front" data-page="home">
   <section class="brand">
     <svg class="brand-art" viewBox="0 0 400 400" aria-hidden="true">
       <path class="art-m" d="M88 258V98H128L200 200L272 98H312V258H270V172L200 268L130 172V258Z"/>
       <path class="art-j" d="M226 98V288A46 46 0 0 1 134 288V280"/>
     </svg>
-    <img class="brand-logo" src="assets/logo.svg" alt="" width="64" height="64">
+    <div class="brand-top">
+      <img src="assets/logo.svg" alt="" width="64" height="64">
+      <a class="corner" id="add" href="#add">Add member</a>
+    </div>
     <div class="brand-text">
-      <h1 data-text="name">Mishra Ji Boys Hostel</h1>
+      <h1 data-text="name">Mishra Ji Hostels</h1>
       <p data-text="address">Mardapur, Sadat, Ghazipur 275204</p>
       <p id="phones"></p>
     </div>
   </section>
 
-  <section class="gate">
+  <nav class="hostels" id="hostels" aria-label="Hostels">
+    <a href="#home" data-hostel="girls"><svg class="icon"><use href="#i-girls"/></svg><strong>Girls Hostel</strong><span role="status"></span><svg class="icon"><use href="#i-next"/></svg></a>
+    <a href="#home" data-hostel="boys"><svg class="icon"><use href="#i-boys"/></svg><strong>Boys Hostel</strong><span role="status"></span><svg class="icon"><use href="#i-next"/></svg></a>
+  </nav>
+
+  <section class="gate" id="gate" hidden>
     <form id="login" novalidate>
       <h2>Add member</h2>
       <div class="field">
@@ -49,14 +59,14 @@
       </div>
       <button class="btn" id="login-button">Continue</button>
     </form>
-    <a class="btn quiet" id="visit" href="#home" aria-live="polite">Visit hostel</a>
+    <a class="btn quiet" id="visit" href="#home">Visit hostel</a>
   </section>
 </main>
 
 <!-- ================= After the password ================= -->
 <div class="app" id="app" hidden>
   <header class="top">
-    <a href="#menu"><img src="assets/logo.svg" alt="" width="32" height="32"><span data-text="name">Mishra Ji Boys Hostel</span></a>
+    <a href="#menu"><img src="assets/logo.svg" alt="" width="32" height="32"><span data-text="name">Mishra Ji Hostels</span></a>
     <button type="button" id="logout">Log out</button>
   </header>
   <div class="mailbar" id="mailbar" role="status" hidden></div>
@@ -72,7 +82,7 @@
         <strong>Permanent renter</strong><svg class="icon"><use href="#i-next"/></svg>
         <span>Lives here and pays rent every month</span>
         <small>Keep ready</small>
-        <ul><li>Member's photo</li><li>Father's photo, if available</li><li>ID card, front and back</li></ul>
+        <ul><li>Member's photo</li><li>ID card, front and back</li><li>Father's name and mobile, mother's name</li><li>Father's photo, if available</li></ul>
       </a>
       <a href="#visitor">
         <strong>Visitor</strong><svg class="icon"><use href="#i-next"/></svg>
@@ -99,18 +109,23 @@
         <section class="part">
           <h2>Personal details</h2>
           <div class="fields">
+            <fieldset class="field choice" name="gender" role="radiogroup" aria-required="true" id="r-gender">
+              <legend>Gender *</legend>
+              <label><input type="radio" name="gender" value="Male"><span>Male<small>Boys Hostel</small></span></label>
+              <label><input type="radio" name="gender" value="Female"><span>Female<small>Girls Hostel</small></span></label>
+            </fieldset>
             <div class="field"><label for="r-name">Full name *</label><div class="box"><input id="r-name" name="name" maxlength="60" autocapitalize="words" required></div></div>
-            <div class="field short"><label for="r-dob">Date of birth</label><div class="box"><input id="r-dob" name="dob" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" data-date><output data-for="dob"></output></div></div>
+            <div class="field short"><label for="r-dob">Date of birth *</label><div class="box"><input id="r-dob" name="dob" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" data-date required><output data-for="dob"></output></div></div>
             <div class="field"><label for="r-whatsapp">WhatsApp number *</label><div class="box"><span class="pre">+91</span><input id="r-whatsapp" name="whatsapp" type="tel" inputmode="numeric" data-mobile required><output class="count"></output></div></div>
-            <div class="field"><label for="r-address">Address</label><div class="box"><textarea id="r-address" name="address" rows="3" maxlength="200" placeholder="Village or city, district"></textarea></div></div>
+            <div class="field"><label for="r-address">Address *</label><div class="box"><textarea id="r-address" name="address" rows="3" maxlength="200" placeholder="Village or city, district" required></textarea></div></div>
           </div>
         </section>
         <section class="part">
           <h2>Family details</h2>
           <div class="fields">
-            <div class="field"><label for="r-father">Father's name</label><div class="box"><input id="r-father" name="father_name" maxlength="60" autocapitalize="words"></div></div>
-            <div class="field"><label for="r-father-mobile">Father's mobile</label><div class="box"><input id="r-father-mobile" name="father_mobile" type="tel" maxlength="40"></div></div>
-            <div class="field"><label for="r-mother">Mother's name</label><div class="box"><input id="r-mother" name="mother_name" maxlength="60" autocapitalize="words"></div></div>
+            <div class="field"><label for="r-father">Father's name *</label><div class="box"><input id="r-father" name="father_name" maxlength="60" autocapitalize="words" required></div></div>
+            <div class="field"><label for="r-father-mobile">Father's mobile *</label><div class="box"><input id="r-father-mobile" name="father_mobile" type="tel" maxlength="40" required></div></div>
+            <div class="field"><label for="r-mother">Mother's name *</label><div class="box"><input id="r-mother" name="mother_name" maxlength="60" autocapitalize="words" required></div></div>
             <div class="field"><label for="r-mother-mobile">Mother's mobile</label><div class="box"><input id="r-mother-mobile" name="mother_mobile" type="tel" maxlength="40"></div></div>
           </div>
         </section>
@@ -136,6 +151,11 @@
         <section class="part">
           <h2>Personal details</h2>
           <div class="fields">
+            <fieldset class="field choice" name="gender" role="radiogroup" aria-required="true" id="v-gender">
+              <legend>Gender *</legend>
+              <label><input type="radio" name="gender" value="Male"><span>Male<small>Boys Hostel</small></span></label>
+              <label><input type="radio" name="gender" value="Female"><span>Female<small>Girls Hostel</small></span></label>
+            </fieldset>
             <div class="field"><label for="v-name">Full name *</label><div class="box"><input id="v-name" name="name" maxlength="60" autocapitalize="words" required></div></div>
             <div class="field"><label for="v-whatsapp">WhatsApp or mobile</label><div class="box"><span class="pre">+91</span><input id="v-whatsapp" name="whatsapp" type="tel" inputmode="numeric" data-mobile><output class="count"></output></div></div>
             <div class="field"><label for="v-purpose">Purpose of stay</label><div class="box"><input id="v-purpose" name="purpose" maxlength="100"></div></div>
@@ -169,11 +189,8 @@
         </section>
       </form>
 
-      <!-- before the download: what is still missing -->
-      <section class="review" id="check" hidden>
-        <ul class="rows" id="missing"></ul>
-        <p>The hostel rules are added as the next page.</p>
-      </section>
+      <!-- before the download -->
+      <section class="review" id="check" hidden><p id="check-rules"></p></section>
 
       <!-- after the PDF is made -->
       <section class="finished" id="finished" hidden>
@@ -226,9 +243,9 @@
 </dialog>
 
 <noscript>Please turn on JavaScript in your browser to use this page.</noscript>
-<script src="config.js"></script>
-<script src="paper.js"></script>
-<script src="photo.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=4"></script>
+<script src="paper.js?v=4"></script>
+<script src="photo.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
